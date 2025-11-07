@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bookstore — Catalog · Login · Cart</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#7dd3fc;
+      --glass: rgba(255,255,255,0.03);
+      --radius:12px; --shadow: 0 6px 18px rgba(2,6,23,0.6);
+      --maxw:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg,#071027 0%, #071428 60%);
+      color:#e6eef8; -webkit-font-smoothing:antialiased;
+      padding:28px;display:flex;align-items:flex-start;justify-content:center;
+    }
+    .wrap{width:100%;max-width:var(--maxw);}
+
+    header{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;
+    }
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:#04263a;font-weight:700;font-size:18px}
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:13px}
+
+    .controls{display:flex;gap:10px;align-items:center}
+    .btn{background:var(--glass);border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:999px;cursor:pointer;color:var(--accent);font-weight:600}
+    .btn.ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)}
+
+    main{display:grid;grid-template-columns: 1fr 340px;gap:20px}
+
+    /* Catalog */
+    .catalog{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .filters{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+    .search{flex:1}
+    input[type=text],select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+    .card{background:linear-gradient(180deg,#081228, #071226);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:8px}
+    .cover{height:180px;border-radius:10px;background-size:cover;background-position:center}
+    .title{font-weight:700;font-size:14px}
+    .author{color:var(--muted);font-size:12px}
+    .price{margin-top:auto;font-weight:700}
+    .card .actions{display:flex;gap:8px}
+    .small{padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.03);background:transparent;cursor:pointer}
+
+    /* Cart */
+    .cart{background:linear-gradient(180deg,#081124,#061022);padding:16px;border-radius:var(--radius);box-shadow:var(--shadow);height:680px;position:sticky;top:28px}
+    .cart h3{margin:0 0 8px 0}
+    .cart-list{display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:480px;padding-right:6px}
+    .cart-item{display:flex;gap:10px;align-items:center}
+    .c-thumb{width:52px;height:70px;border-radius:6px;background-size:cover;background-position:center}
+    .c-meta{flex:1}
+    .qty{display:flex;align-items:center;gap:8px}
+
+    .total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:800}
+    .checkout{margin-top:12px;padding:10px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#60a5fa);color:#04263a;font-weight:800;cursor:pointer}
+
+    /* Modal / login */
+    .overlay{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center}
+    .modal{width:380px;background:linear-gradient(180deg,#061126,#051022);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.02)}
+    .modal h2{margin-top:0}
+    label{font-size:13px;color:var(--muted);display:block;margin-top:8px}
+    .input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+
+    /* Responsive */
+    @media (max-width:980px){main{grid-template-columns:1fr} .cart{position:relative;top:auto;height:auto}}
+
+    /* tiny helpers */
+    .muted{color:var(--muted)}
+    .center{display:flex;align-items:center;justify-content:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">BS</div>
+        <div>
+          <h1>Starlit Books</h1>
+          <div class="sub">Great for product catalogs, user login, and cart systems</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="muted" id="welcome">Not signed in</div>
+        <button class="btn" id="openLogin">Sign in</button>
+        <button class="btn ghost" id="clearStorage">Reset</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="catalog">
+        <div class="filters">
+          <div class="search">
+            <input type="text" id="search" placeholder="Search books, author, ISBN..." />
+          </div>
+          <select id="category">
+            <option value="all">All categories</option>
+            <option>Fiction</option>
+            <option>Non-Fiction</option>
+            <option>Programming</option>
+            <option>Self-Help</option>
+          </select>
+          <select id="sort">
+            <option value="default">Sort</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+          </select>
+        </div>
+
+        <div class="grid" id="productGrid">
+          <!-- product cards injected here -->
+        </div>
+      </section>
+
+      <aside class="cart">
+        <h3>Your Cart</h3>
+        <div class="cart-list" id="cartList">
+          <div class="muted">Cart empty — add books to get started</div>
+        </div>
+        <div class="total"><span>Total</span><span id="totalAmount">₹0.00</span></div>
+        <button class="checkout" id="checkoutBtn">Checkout</button>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2>Sign in</h2>
+      <p class="muted">Demo login — enters your name locally.</p>
+      <label for="name">Name</label>
+      <input id="name" class="input" placeholder="Your name" />
+      <label for="email">Email</label>
+      <input id="email" class="input" placeholder="you@example.com" />
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button class="btn ghost" id="closeLogin">Cancel</button>
+        <button class="btn" id="doLogin">Sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // SAMPLE PRODUCT DATA
+    const products = [
+      {id:1,title:'Clean Code',author:'Robert C. Martin',price:499,cat:'Programming',cover:'https://picsum.photos/seed/cc/300/400'},
+      {id:2,title:'You Don\'t Know JS',author:'Kyle Simpson',price:399,cat:'Programming',cover:'https://picsum.photos/seed/js/300/400'},
+      {id:3,title:'Atomic Habits',author:'James Clear',price:349,cat:'Self-Help',cover:'https://picsum.photos/seed/ah/300/400'},
+      {id:4,title:'The Alchemist',author:'Paulo Coelho',price:249,cat:'Fiction',cover:'https://picsum.photos/seed/al/300/400'},
+      {id:5,title:'Sapiens',author:'Yuval Noah Harari',price:599,cat:'Non-Fiction',cover:'https://picsum.photos/seed/sa/300/400'},
+      {id:6,title:'Design Patterns',author:'Gang of Four',price:549,cat:'Programming',cover:'https://picsum.photos/seed/dp/300/400'},
+      {id:7,title:'The Pragmatic Programmer',author:'Andrew Hunt',price:459,cat:'Programming',cover:'https://picsum.photos/seed/pp/300/400'},
+      {id:8,title:'1984',author:'George Orwell',price:199,cat:'Fiction',cover:'https://picsum.photos/seed/1984/300/400'}
+    ];
+
+    // App state stored in localStorage for demo
+    const state = {
+      cart: JSON.parse(localStorage.getItem('cart')||'{}'),
+      user: JSON.parse(localStorage.getItem('user')||'null')
+    }
+
+    // DOM refs
+    const grid = document.getElementById('productGrid');
+    const cartList = document.getElementById('cartList');
+    const totalAmount = document.getElementById('totalAmount');
+    const welcome = document.getElementById('welcome');
+
+    function formatINR(n){return '₹'+(n||0).toFixed(2)}
+
+    function renderProducts(items){
+      grid.innerHTML='';
+      if(items.length===0){grid.innerHTML='<div class="muted center" style="padding:40px">No books found</div>';return}
+      items.forEach(p=>{
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML = `
+          <div class="cover" style="background-image:url('${p.cover}')"></div>
+          <div class="title">${p.title}</div>
+          <div class="author">${p.author} · <span class="muted">${p.cat}</span></div>
+          <div class="price">${formatINR(p.price)}</div>
+          <div class="actions">
+            <button class="small" data-add="${p.id}">Add to cart</button>
+            <button class="small" data-wish="${p.id}">♡ Wish</button>
+          </div>
+        `;
+        grid.appendChild(el);
+      })
+    }
+
+    function renderCart(){
+      cartList.innerHTML='';
+      const ids = Object.keys(state.cart);
+      if(ids.length===0){cartList.innerHTML='<div class="muted">Cart empty — add books to get started</div>'; totalAmount.textContent = formatINR(0); return}
+      let total=0;
+      ids.forEach(id=>{
+        const qty = state.cart[id];
+        const p = products.find(x=>x.id==id);
+        total += p.price*qty;
+        const item = document.createElement('div'); item.className='cart-item';
+        item.innerHTML = `
+          <div class="c-thumb" style="background-image:url('${p.cover}')"></div>
+          <div class="c-meta">
+            <div style="font-weight:700">${p.title}</div>
+            <div class="muted" style="font-size:13px">${p.author}</div>
+            <div style="margin-top:6px" class="qty">
+              <button class="small" data-dec="${id}">-</button>
+              <div style="min-width:22px;text-align:center">${qty}</div>
+              <button class="small" data-inc="${id}">+</button>
+              <button class="small" data-rm="${id}">Remove</button>
+            </div>
+          </div>
+          <div style="font-weight:700">${formatINR(p.price*qty)}</div>
+        `;
+        cartList.appendChild(item);
+      })
+      totalAmount.textContent = formatINR(total);
+    }
+
+    // UI wiring
+    document.getElementById('search').addEventListener('input',applyFilters);
+    document.getElementById('category').addEventListener('change',applyFilters);
+    document.getElementById('sort').addEventListener('change',applyFilters);
+
+    document.addEventListener('click', e=>{
+      const add = e.target.dataset.add;
+      const inc = e.target.dataset.inc;
+      const dec = e.target.dataset.dec;
+      const rm  = e.target.dataset.rm;
+      const wish = e.target.dataset.wish;
+      if(add) addToCart(add);
+      if(inc) changeQty(inc,1);
+      if(dec) changeQty(dec,-1);
+      if(rm) removeFromCart(rm);
+      if(wish) alert('Wish list demo — feature placeholder');
+    })
+
+    function addToCart(id){ state.cart[id] = (state.cart[id]||0)+1; saveState(); renderCart(); }
+    function changeQty(id,delta){ state.cart[id] = (state.cart[id]||0)+delta; if(state.cart[id]<=0) delete state.cart[id]; saveState(); renderCart(); }
+    function removeFromCart(id){ delete state.cart[id]; saveState(); renderCart(); }
+
+    function saveState(){ localStorage.setItem('cart', JSON.stringify(state.cart)); }
+
+    // Login modal
+    const overlay = document.getElementById('overlay');
+    document.getElementById('openLogin').addEventListener('click', ()=>{ overlay.style.display='flex'; });
+    document.getElementById('closeLogin').addEventListener('click', ()=>{ overlay.style.display='none'; });
+    document.getElementById('doLogin').addEventListener('click', ()=>{
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      if(!name||!email){alert('Please enter both name and email for demo');return}
+      state.user = {name,email}; localStorage.setItem('user', JSON.stringify(state.user)); overlay.style.display='none'; updateUserUI();
+    });
+
+    document.getElementById('clearStorage').addEventListener('click', ()=>{ if(confirm('Clear demo data (cart & login)?')){ localStorage.removeItem('cart'); localStorage.removeItem('user'); state.cart={}; state.user=null; renderCart(); updateUserUI(); }});
+
+    function updateUserUI(){ welcome.textContent = state.user ? ('Hi, '+state.user.name) : 'Not signed in'; document.getElementById('openLogin').textContent = state.user ? 'Sign out' : 'Sign in';
+      if(state.user){ document.getElementById('openLogin').onclick = ()=>{ if(confirm('Sign out?')){ localStorage.removeItem('user'); state.user=null; updateUserUI(); } } } else { document.getElementById('openLogin').onclick = ()=>{ overlay.style.display='flex'; } }
+    }
+
+    // Filters logic
+    function applyFilters(){
+      const q = document.getElementById('search').value.toLowerCase();
+      const cat = document.getElementById('category').value;
+      const sort = document.getElementById('sort').value;
+      let out = products.filter(p=>{
+        const matchQ = p.title.toLowerCase().includes(q) || p.author.toLowerCase().includes(q);
+        const matchCat = (cat==='all') || p.cat===cat;
+        return matchQ && matchCat;
+      });
+      if(sort==='price-asc') out.sort((a,b)=>a.price-b.price);
+      if(sort==='price-desc') out.sort((a,b)=>b.price-a.price);
+      renderProducts(out);
+    }
+
+    // Checkout
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      if(Object.keys(state.cart).length===0){alert('Your cart is empty');return}
+      const userText = state.user ? (' as '+state.user.name) : ' as a guest';
+      alert('Thanks for your purchase'+userText+"! (Demo checkout — no real payment)");
+      // Clear cart after purchase in demo
+      state.cart = {}; localStorage.setItem('cart', JSON.stringify(state.cart)); renderCart();
+    })
+
+    // init
+    renderProducts(products);
+    renderCart();
+    updateUserUI();
+  </script>
+</body>
+</html>
+
